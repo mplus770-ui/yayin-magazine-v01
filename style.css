@@ -1032,4 +1032,8 @@ body.fullscreen #stage {
   .page { width: 100%; height: auto; min-height: 120vw; }
   .page.page-left { border-right: none; border-bottom: 1px solid var(--rule); }
   #book::before { display: none; }
+
+  /* Nav: hide +10, move הבא adjacent to הקודם */
+  .nav-controls > button:last-child { display: none; }
+  .nav-page-info { order: 1; }
 }
