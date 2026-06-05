@@ -41,6 +41,7 @@
   --page-h:    694px;
   --margin:    34px;
   --col-gap:   18px;
+  --nav-h:     50px;
 }
 
 /* ── Reset ──────────────────────────────────────────────────────────── */
@@ -126,12 +127,17 @@ body {
 /* ── Stage ──────────────────────────────────────────────────────────── */
 #stage {
   position: fixed;
-  top: 50px;
+  top: var(--nav-h);
   left: 0; right: 0; bottom: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1A1A18;
+  background: radial-gradient(
+    ellipse 90% 80% at 50% 35%,
+    #221608 0%,
+    #18100A 40%,
+    #0E0A04 100%
+  );
   overflow: auto;
 }
 
@@ -174,11 +180,15 @@ body {
   width: calc(var(--page-w) * 2);
   height: var(--page-h);
   box-shadow:
-    0 30px 80px rgba(0,0,0,0.7),
-    0 5px 20px rgba(0,0,0,0.5),
-    inset 0 0 0 1px rgba(255,255,255,0.03);
+    0  1px  4px  rgba(0,0,0,0.40),
+    0  4px 16px  rgba(114,47,55,0.10),
+    0 16px 48px  rgba(0,0,0,0.60),
+    0 32px 80px  rgba(0,0,0,0.40),
+    0 48px 100px rgba(0,0,0,0.25);
   transform-origin: center center;
   transition: transform 0.3s ease;
+  direction: ltr;
+  perspective: 1500px;
 }
 
 /* Scale for different viewports */
@@ -261,11 +271,11 @@ body {
 }
 #flipper.flip-fwd {
   transform-origin: left center;
-  animation: doFlipFwd 0.65s cubic-bezier(0.4, 0.01, 0.165, 0.99) forwards;
+  animation: doFlipFwd 0.55s cubic-bezier(0.4, 0.01, 0.165, 0.99) forwards;
 }
 #flipper.flip-bwd {
   transform-origin: right center;
-  animation: doFlipBwd 0.65s cubic-bezier(0.4, 0.01, 0.165, 0.99) forwards;
+  animation: doFlipBwd 0.55s cubic-bezier(0.4, 0.01, 0.165, 0.99) forwards;
 }
 @keyframes doFlipFwd {
   0%   { transform: rotateY(0deg); }
@@ -341,9 +351,6 @@ body {
   display: flex;
   flex-direction: column;
   line-height: 1.72;
-}
-html[dir="rtl"] .page-body {
-  direction: rtl;
 }
 .page-body p {
   hanging-punctuation: first;
@@ -1008,7 +1015,7 @@ html[dir="rtl"] .page-body {
 body.fullscreen #mag-nav { display: none; }
 body.fullscreen #stage {
   top: 0;
-  background: #000;
+  background: radial-gradient(ellipse 80% 70% at 50% 40%, #1A100A 0%, #0E0804 100%);
 }
 
 /* ── PRINT ──────────────────────────────────────────────────────────── */
@@ -1025,7 +1032,7 @@ body.fullscreen #stage {
 /* ── MOBILE SINGLE PAGE ─────────────────────────────────────────────── */
 @media (max-width: 480px) {
   body { overflow-y: auto; height: auto; }
-  #stage { position: relative; top: 50px; height: auto; padding: 20px 10px 60px; }
+  #stage { position: relative; top: var(--nav-h); height: auto; padding: 20px 10px 60px; }
   #book { width: 100%; height: auto; box-shadow: none; transform: none !important; }
   .spread { position: static; display: block; }
   .spread:not(.active) { display: none; }

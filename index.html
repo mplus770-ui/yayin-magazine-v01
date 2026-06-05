@@ -1230,12 +1230,13 @@
   var ZOOM_MAX  = 2.5;
 
   function responsiveBase() {
-    var w = window.innerWidth;
-    if (w <= 560)  return 0.40;
-    if (w <= 750)  return 0.55;
-    if (w <= 950)  return 0.72;
-    if (w <= 1120) return 0.86;
-    return 1.0;
+    var w    = window.innerWidth;
+    var h    = window.innerHeight;
+    if (w <= 480) return 0.40;
+    var navH = 50;
+    var byH  = (h - navH) * 0.92 / 694;
+    var byW  = w * 0.90 / 980;
+    return Math.max(0.30, Math.min(1.40, Math.min(byH, byW)));
   }
 
   function applyZoom() {
