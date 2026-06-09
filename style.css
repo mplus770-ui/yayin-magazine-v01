@@ -177,8 +177,9 @@ body {
 /* ── Book Container ─────────────────────────────────────────────────── */
 #book {
   position: relative;
-  width: calc(var(--page-w) * 2);
+  width: var(--page-w);
   height: var(--page-h);
+  overflow: hidden;
   box-shadow:
     0  1px  4px  rgba(0,0,0,0.40),
     0  4px 16px  rgba(114,47,55,0.10),
@@ -187,7 +188,6 @@ body {
     0 48px 100px rgba(0,0,0,0.25);
   transform-origin: center center;
   transition: transform 0.3s ease;
-  direction: ltr;
   perspective: 1500px;
 }
 
@@ -200,7 +200,8 @@ body {
 /* ── Spread (two pages side by side) ───────────────────────────────── */
 .spread {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 auto;
+  width: calc(var(--page-w) * 2);
   display: grid;
   grid-template-columns: 1fr 1fr;
   opacity: 0;
@@ -210,6 +211,10 @@ body {
 .spread.active {
   opacity: 1;
   pointer-events: auto;
+}
+/* PoC: shift spread left so second child (left column) fills the visible area */
+.spread.show-left {
+  inset: 0 auto 0 0;
 }
 
 /* ── Individual Page ─────────────────────────────────────────────────── */
@@ -232,8 +237,9 @@ body {
   border: none;
 }
 
-/* Center spine shadow */
+/* Center spine shadow — hidden in single-page layout */
 #book::before {
+  display: none;
   content: '';
   position: absolute;
   top: 0; bottom: 0;
@@ -256,7 +262,7 @@ body {
   position: absolute;
   top: 0;
   height: 100%;
-  width: 50%;
+  width: var(--page-w);
   transform-style: preserve-3d;
   z-index: 200;
   display: none;
@@ -270,7 +276,7 @@ body {
   transform-origin: right center;
 }
 #flipper.flip-fwd {
-  transform-origin: left center;
+  transform-origin: right center;
   animation: doFlipFwd 0.55s cubic-bezier(0.4, 0.01, 0.165, 0.99) forwards;
 }
 #flipper.flip-bwd {
@@ -367,9 +373,7 @@ body {
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center 35%;
-  opacity: 0.95;
-  filter: brightness(0.90) contrast(1.03) saturate(1.12);
+  background-position: center;
 }
 .cover-veil {
   position: absolute;
@@ -1031,16 +1035,18 @@ body.fullscreen #stage {
 
 /* ── MOBILE SINGLE PAGE ─────────────────────────────────────────────── */
 @media (max-width: 480px) {
-  body { overflow-y: auto; height: auto; }
-  #stage { position: relative; top: var(--nav-h); height: auto; padding: 20px 10px 60px; }
-  #book { width: 100%; height: auto; box-shadow: none; transform: none !important; }
-  .spread { position: static; display: block; }
-  .spread:not(.active) { display: none; }
-  .page { width: 100%; height: auto; min-height: 120vw; }
-  .page.page-left { border-right: none; border-bottom: 1px solid var(--rule); }
-  #book::before { display: none; }
+  /* One page = full viewport width, A4 ratio */
+  :root {
+    --page-w: 100vw;
+    --page-h: calc(100vw * 694 / 490);
+  }
 
-  /* Nav: hide +10, move הבא adjacent to הקודם */
+  #stage  { overflow: hidden; padding: 0; }
+  #book   { box-shadow: none; transform: none !important; }
+
+  .spread:not(.active) { display: none; }
+
+  /* Nav: hide ±10 buttons */
   .nav-controls > button:last-child { display: none; }
   .nav-page-info { order: 1; }
 }

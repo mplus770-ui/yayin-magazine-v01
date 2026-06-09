@@ -82,59 +82,9 @@
 
         <!-- Background vineyard photograph -->
         <div class="cover-bg-img"
-             style="background-image: url('img/רקע תמונה של הכרם.jpeg');">
+             style="background-image: url('img/דף שער למגזין 6.png');">
         </div>
 
-        <!-- Dark gradient veil -->
-        <div class="cover-veil"></div>
-
-        <!-- All cover text content -->
-        <div class="cover-content">
-
-          <!-- ① Top bar: issue & price -->
-          <div class="cover-top-bar">
-            <span class="cover-issue-tag">גיליון 01 &nbsp;·&nbsp; אביב–קיץ 2026</span>
-            <span class="cover-price">₪ 68</span>
-          </div>
-
-          <!-- ② Masthead -->
-          <div class="cover-masthead">
-            <div class="cover-brand-line">SADAFRONIA &nbsp;·&nbsp; יסודות היין</div>
-            <div class="cover-title">YAYIN</div>
-            <div class="cover-title-he">מגזין יַיִן ישראלי</div>
-          </div>
-
-          <div class="cover-rule"></div>
-
-          <!-- ③ Flexible spacer pushes hero down -->
-          <div class="cover-spacer"></div>
-
-          <!-- ④ Hero article teaser -->
-          <div class="cover-hero-box">
-            <div class="cover-hero-kicker">הכתבה הראשית</div>
-            <div class="cover-hero-title">בציר 2024<br>שנת התחייה</div>
-            <div class="cover-hero-sub">
-              מה קרה בכרמים הישראלים השנה,<br>
-              ולמה ההיסטוריה של הגפן לא שכחה את הגשם
-            </div>
-          </div>
-
-          <!-- ⑤ Secondary teasers -->
-          <div class="cover-teasers">
-            <div class="cover-teaser">יינות הגולן: פרשת ארץ וטרואר</div>
-            <div class="cover-teaser">כיצד מקימים יקב קטן מאפס</div>
-            <div class="cover-teaser">מנדוזה: בין פמפה לשמיים</div>
-            <div class="cover-teaser">24 ביקורות יין מהבציר האחרון</div>
-          </div>
-
-          <!-- ⑥ Footer contact line -->
-          <div class="cover-bottom-bar">
-            <div class="cover-contact">
-              sadafronia.co.il &nbsp;·&nbsp; 077-729-7071 &nbsp;·&nbsp; sadafronia@gmail.com
-            </div>
-          </div>
-
-        </div><!-- /cover-content -->
 
       </div><!-- /p1 -->
 
@@ -1103,20 +1053,26 @@
   /* MAX is derived dynamically — grows as spreads are added to the DOM */
   var MAX  = document.querySelectorAll('.spread').length - 1;
   var busy = false;
+  var half = 0;   /* 0=first child, 1=second child  [PoC: sp1–sp3] */
 
   /* ── helpers ── */
   function el(id)     { return document.getElementById(id); }
   function pageEl(n)  { return (n >= 1 && n <= 64) ? el('p' + n) : null; }
   function html(n)    { var p = pageEl(n); return p ? p.innerHTML : ''; }
 
-  /* ── show a spread ── */
-  function show(n) {
+  /* ── show a spread (h=0 first child, h=1 second child) ── */
+  function show(n, h) {
     document.querySelectorAll('.spread').forEach(function (s) {
       s.classList.remove('active');
+      s.classList.remove('show-left');
     });
     var sp = el('sp' + n);
-    if (sp) sp.classList.add('active');
-    cur = n;
+    if (sp) {
+      sp.classList.add('active');
+      if (h === 1) sp.classList.add('show-left');
+    }
+    cur  = n;
+    half = h || 0;
     refresh();
   }
 
@@ -1125,19 +1081,28 @@
     var r = 2 * cur + 1, l = 2 * cur, txt;
     if      (cur === 0)    txt = 'שער · עמוד 1';
     else if (cur === 32)   txt = 'כריכה אחורית · עמוד 64';
-    else                   txt = 'עמודים ' + l + '–' + r + '  ·  64 עמודים';
+    else                   txt = 'עמוד ' + (half === 1 ? r : l) + '  ·  64 עמודים';
     el('pg-info').textContent  = txt;
-    el('btn-prev').disabled    = (cur === 0);
-    el('btn-next').disabled    = (cur === MAX);
+    el('btn-prev').disabled    = (cur === 0 && half === 0);
+    /* next disabled only when there is truly no further page */
+    var _s = el('sp' + cur), _p = _s ? _s.querySelectorAll('.page') : [];
+    var _h = _p.length >= 2 && !_p[1].classList.contains('empty');
+    el('btn-next').disabled    = (cur >= MAX) && (half === 1 || !_h);
   }
 
   /* ── page-flip animation ──
        dir +1 = forward  (right page turns to left)
        dir -1 = backward (left page turns to right) */
   function flip(dir) {
-    if (busy)                        return;
-    if (dir > 0 && cur >= MAX)       return;
-    if (dir < 0 && cur <= 0)         return;
+    if (busy) return;
+    /* forward: block only when truly at the last page
+       (last spread AND either showing second child OR spread has no second child) */
+    if (dir > 0 && cur >= MAX) {
+      var _sp = el('sp' + cur), _pg = _sp ? _sp.querySelectorAll('.page') : [];
+      var _h2 = _pg.length >= 2 && !_pg[1].classList.contains('empty');
+      if (half === 1 || !_h2) return;
+    }
+    if (dir < 0 && cur <= 0 && half === 0) return;
     busy = true;
 
     var n  = cur,
@@ -1145,27 +1110,74 @@
         ff = el('ff'),
         fb = el('fb');
 
+    var sp    = el('sp' + n);
+    var pages = sp ? sp.querySelectorAll('.page') : [];
+    var has2  = pages.length >= 2 && !pages[1].classList.contains('empty');
+    var isPoc = (n >= 1);
+
+    /* ── PoC: first child → second child (same spread) ─────────────── */
+    if (isPoc && has2 && dir > 0 && half === 0) {
+      ff.innerHTML = pages[0].innerHTML;
+      fb.innerHTML = pages[1].innerHTML;
+      fl.style.cssText = 'display:block;right:0;left:auto;';
+      void fl.offsetHeight;
+      fl.className = 'flip-fwd';
+      fl.addEventListener('animationend', function done() {
+        fl.removeEventListener('animationend', done);
+        sp.classList.add('show-left');
+        half = 1; refresh();
+        fl.style.cssText = 'display:none'; fl.className = ''; busy = false;
+      });
+      return;
+    }
+
+    /* ── PoC: second child → first child (same spread) ─────────────── */
+    if (isPoc && has2 && dir < 0 && half === 1) {
+      ff.innerHTML = pages[1].innerHTML;
+      fb.innerHTML = pages[0].innerHTML;
+      fl.style.cssText = 'display:block;left:0;right:auto;';
+      void fl.offsetHeight;
+      fl.className = 'flip-bwd';
+      fl.addEventListener('animationend', function done() {
+        fl.removeEventListener('animationend', done);
+        sp.classList.remove('show-left');
+        half = 0; refresh();
+        fl.style.cssText = 'display:none'; fl.className = ''; busy = false;
+      });
+      return;
+    }
+
+    /* ── Spread-level flip ──────────────────────────────────────────── */
+    var dest      = n + dir;
+    var destSp    = el('sp' + dest);
+    var destPages = destSp ? destSp.querySelectorAll('.page') : [];
+    var destHas2  = destPages.length >= 2 && !destPages[1].classList.contains('empty');
+    var destIsPoc = (dest >= 1);
+    /* going backward: land on the second child of the destination PoC spread */
+    var destHalf  = (dir < 0 && destIsPoc && destHas2) ? 1 : 0;
+
+    /* content of the page currently visible on screen */
+    var visHTML = (half === 1 && pages.length > 1) ? pages[1].innerHTML : pages[0].innerHTML;
+
     if (dir > 0) {
-      /* forward: right page p[2n+1] turns; back reveals p[2n+2] */
-      ff.innerHTML = html(2 * n + 1);
-      fb.innerHTML = html(2 * (n + 1));
+      ff.innerHTML = visHTML;
+      fb.innerHTML = destPages.length > 0 ? destPages[0].innerHTML : '';
       fl.style.cssText = 'display:block;right:0;left:auto;';
     } else {
-      /* backward: left page p[2n] turns; back reveals p[2n-1] */
-      ff.innerHTML = html(2 * n);
-      fb.innerHTML = html(2 * (n - 1) + 1);
+      ff.innerHTML = visHTML;
+      fb.innerHTML = (destHalf === 1 && destPages.length > 1)
+                       ? destPages[1].innerHTML
+                       : (destPages.length > 0 ? destPages[0].innerHTML : '');
       fl.style.cssText = 'display:block;left:0;right:auto;';
     }
 
-    void fl.offsetHeight;                          /* force reflow */
+    void fl.offsetHeight;
     fl.className = (dir > 0) ? 'flip-fwd' : 'flip-bwd';
 
     fl.addEventListener('animationend', function done() {
       fl.removeEventListener('animationend', done);
-      show(n + dir);
-      fl.style.cssText = 'display:none';
-      fl.className     = '';
-      busy = false;
+      show(dest, destHalf);
+      fl.style.cssText = 'display:none'; fl.className = ''; busy = false;
     });
   }
 
